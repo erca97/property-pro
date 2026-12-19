@@ -1,16 +1,15 @@
 {
-  "name": "Global Real Estate & Property Admin",
-  "short_name": "PropertyPro",
-  "start_url": "./index.html",
+  "name": "Global Property Admin",
+  "short_name": "Property Pro",
+  "start_url": "/",
   "display": "standalone",
-  "background_color": "#1e3a8a",
-  "theme_color": "#1e3a8a",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
   "icons": [
     {
       "src": "https://flaticon.com",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
