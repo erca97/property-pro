@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PropertyPro Global Admin</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  body { font-family: sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
+  header { background: #0f172a; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+  select, button, input { padding: 8px 10px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 13px; }
+  button { cursor: pointer; border: none; font-weight: bold; }
+  .lang-sel { background: #f59e0b; color: #000; border: none; }
+  .box { max-width: 1100px; margin: 20px auto; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+  .hidden { display: none; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; color: #fff; }
+  .card { padding: 14px; border-radius: 6px; font-weight: bold; }
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; background: #f8fafc; padding: 12px; border-radius: 6px; margin-bottom: 15px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  .badge { padding: 3px 7px; border-radius: 4px; color: #fff; font-size: 11px; }
+  .Rented { background: #2563eb; } .Vacant { background: #16a34a; } .ForSale { background: #7c3aed; } .Sold { background: #64748b; }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <img id="org-logo" src="https://flaticon.com" style="width:32px;height:32px;border-radius:4px;background:#fff;">
+    <h3 id="t-title" style="margin:0;">Global Property Admin</h3>
+  </div>
+  <div>
+    <select class="lang-sel" onchange="setLang(this.value)">
+      <option value="en">🇬🇧 English</option>
+      <option value="am">🇪🇹 አማርኛ</option>
+      <option value="ar">🇸🇦 العربية</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="es">🇪🇸 Español</option>
+    </select>
+    <button id="btn-set" class="hidden" onclick="setPanel.classList.toggle('hidden')" style="background:#334155;color:#fff;margin-inline-start:6px;">⚙️</button>
+    <button id="btn-out" class="hidden" onclick="auth(false)" style="background:#ef4444;color:#fff;margin-inline-start:6px;">Logout</button>
+  </div>
+</header>
+
+<div id="v-login" class="box" style="max-width:420px;text-align:center;padding:35px;">
+  <h2 id="t-wel">Welcome to Real Estate & Building Admin</h2>
+  <p id="t-sub" style="color:#64748b;">Manage sales, rentals, contracts & SMS/Email alerts.</p>
+  <button onclick="auth(true)" style="width:100%;background:#2563eb;color:#fff;padding:11px;margin-bottom:12px;" id="t-gbtn">🔵 Sign in with Google / Chrome</button>
+  <input type="password" id="pass-in" placeholder="Password (default: admin123)" style="width:93%;margin-bottom:8px;">
+  <button onclick="checkPass()" style="width:100%;background:#0f172a;color:#fff;padding:10px;" id="t-pbtn">Login with Password</button>
+</div>
+
+<div id="v-dash" class="box hidden">
+  <div id="setPanel" class="hidden" style="background:#fef3c7;padding:12px;border-radius:6px;margin-bottom:15px;">
+    <b>🏢 Organization Settings:</b>
+    <input id="sName" placeholder="Company Name">
+    <input id="sLogo" placeholder="Logo URL">
+    <input id="sPass" placeholder="New Password">
+    <button onclick="saveSet()" style="background:#0f172a;color:#fff;">Save</button>
+  </div>
+
+  <div class="cards">
+    <div class="card" style="background:#2563eb" id="c1">Rented: 0</div>
+    <div class="card" style="background:#16a34a" id="c2">Vacant: 0</div>
+    <div class="card" style="background:#7c3aed" id="c3">For Sale: 0</div>
+    <div class="card" style="background:#ea580c" id="c4">Sold: 0</div>
+  </div>
+
+  <div class="grid-form">
+    <input id="bName" placeholder="Building Name">
+    <input id="uNum" placeholder="Unit / Floor">
+    <select id="uStat"><option value="Rented">Rented</option><option value="Vacant">Vacant</option><option value="For Sale">For Sale</option><option value="Sold">Sold</option></select>
+    <input id="cName" placeholder="Tenant / Buyer">
+    <input id="cPhone" placeholder="Phone (+251...)">
+    <input id="cEmail" placeholder="Email">
+    <input id="cRent" type="number" placeholder="Price / Rent">
+    <input id="cStart" type="text" onfocus="(this.type='date')" placeholder="Contract Start">
+    <input id="cEnd" type="text" onfocus="(this.type='date')" placeholder="Contract End">
+    <input id="cDue" type="text" onfocus="(this.type='date')" placeholder="Payment Due">
+    <button onclick="saveProp()" style="background:#1e3a8a;color:#fff;" id="t-save">+ Save</button>
+  </div>
+
+  <table>
+    <thead><tr><th id="h1">Unit</th><th id="h2">Status</th><th id="h3">Client</th><th id="h4">Rent</th><th id="h5">Contract</th><th id="h6">Due</th><th id="h7">Action</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<script>
+ const API = "https://property-pro-kh1s.onrender.com";
+
+
+
+let lang = "en", pass = localStorage.getItem("p") || "admin123";
+const L = {
+  en:{dir:"ltr",wel:"Welcome to Real Estate & Building Admin",sub:"Manage sales, rentals, contracts & SMS/Email alerts.",gbtn:"🔵 Sign in with Google / Chrome",pbtn:"Login with Password",save:"+ Save",out:"Logout",h:["Unit","Status","Client","Rent","Contract","Due","Action"],rem:"SMS/Email"},
+  am:{dir:"ltr",wel:"እንኳን ወደ ሪል እስቴት እና ህንፃዎች አስተዳደር በደህና መጡ",sub:"ሽያጭ፣ ኪራይ፣ ውሎች እና የSMS/Email ማስታወሻዎችን ያስተዳድሩ።",gbtn:"🔵 በጎግል ይግቡ",pbtn:"በይለፍ ቃል ይግቡ",save:"+ መዝግብ",out:"ውጣ",h:["ህንፃ/ክፍል","ሁኔታ","ተከራይ/ገዢ","ኪራይ/ዋጋ","ውል","የክፍያ ቀን","ማስታወሻ"],rem:"SMS/Email ላክ"},
+  ar:{dir:"rtl",wel:"مرحباً بكم في إدارة العقارات والمباني",sub:"إدارة المبيعات والإيجارات والعقود وتذكيرات الرسائل.",gbtn:"🔵 دخول بجوجل",pbtn:"دخول بكلمة المرور",save:"+ حفظ",out:"خروج",h:["الوحدة","الحالة","العميل","الإيجار","العقد","الاستحقاق","إجراء"],rem:"إرسال SMS"},
+  fr:{dir:"ltr",wel:"Bienvenue dans la gestion immobilière",sub:"Gérez ventes, locations, contrats et rappels.",gbtn:"🔵 Connexion Google",pbtn:"Mot de passe",save:"+ Enregistrer",out:"Déconnexion",h:["Unité","Statut","Client","Loyer","Contrat","Échéance","Action"],rem:"Envoyer SMS"},
+  es:{dir:"ltr",wel:"Bienvenido a Gestión Inmobiliaria",sub:"Gestione ventas, alquileres, contratos y alertas.",gbtn:"🔵 Entrar con Google",pbtn:"Contraseña",save:"+ Guardar",out:"Salir",h:["Unidad","Estado","Cliente","Renta","Contrato","Pago","Acción"],rem:"Enviar SMS"}
+};
+
+function loadBrand(){
+  document.getElementById("t-title").innerText = localStorage.getItem("n") || "Global Property Admin";
+  document.getElementById("org-logo").src = localStorage.getItem("l") || "https://flaticon.com";
+}
+loadBrand();
+
+function setLang(v){
+  lang = v; const t = L[v]; document.documentElement.dir = t.dir;
+  ["wel","sub","gbtn","pbtn","save"].forEach(k => document.getElementById("t-"+k).innerText = t[k]);
+  document.getElementById("btn-out").innerText = t.out;
+  t.h.forEach((x,i) => document.getElementById("h"+(i+1)).innerText = x);
+  if(!document.getElementById("v-dash").classList.contains("hidden")) loadData();
+}
+
+function checkPass(){ document.getElementById("pass-in").value === pass ? auth(true) : alert("Wrong Password!"); }
+
+function auth(s){
+  document.getElementById("v-login").classList.toggle("hidden", s);
+  ["v-dash","btn-out","btn-set"].forEach(id => document.getElementById(id).classList.toggle("hidden", !s));
+  if(s) loadData();
+}
+
+function saveSet(){
+  if(sName.value) localStorage.setItem("n", sName.value);
+  if(sLogo.value) localStorage.setItem("l", sLogo.value);
+  if(sPass.value){ pass = sPass.value; localStorage.setItem("p", pass); }
+  loadBrand(); setPanel.classList.add("hidden");
+}
+
+async function loadData(){
+  const data = await (await fetch(API + "/properties")).json();
+  let c = {Rented:0, Vacant:0, "For Sale":0, Sold:0};
+  document.getElementById("tbody").innerHTML = data.map(x => {
+    if(c[x.status]!==undefined) c[x.status]++;
+    return `<tr><td><b>${x.building_name}</b> - ${x.unit_number}</td><td><span class="badge ${x.status.replace(" ","")}">${x.status}</span></td><td>${x.client_name||"-"}<br><small>${x.client_phone||""} ${x.client_email||""}</small></td><td>${x.monthly_rent||"-"}</td><td><small>${x.contract_start||""} - ${x.contract_end||""}</small></td><td>${x.due_date||"-"}</td><td>${x.client_name?`<button onclick="remind(${x.id})" style="background:#0d9488;color:#fff">${L[lang].rem}</button>`:"-"}</td></tr>`;
+  }).join("");
+  c1.innerText="Rented: "+c.Rented; c2.innerText="Vacant: "+c.Vacant; c3.innerText="For Sale: "+c["For Sale"]; c4.innerText="Sold: "+c.Sold;
+}
+
+async function saveProp(){
+  if(!bName.value || !uNum.value) return alert("Enter Building & Unit");
+  await fetch(API + "/properties", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
+    building_name:bName.value, unit_number:uNum.value, status:uStat.value, client_name:cName.value||null,
+    client_phone:cPhone.value||null, client_email:cEmail.value||null, monthly_rent:parseFloat(cRent.value)||0,
+    contract_start:cStart.value||null, contract_end:cEnd.value||null, due_date:cDue.value||null, preferred_lang:lang
+  })});
+  ["bName","uNum","cName","cPhone","cEmail","cRent","cStart","cEnd","cDue"].forEach(i => document.getElementById(i).value="");
+  loadData();
+}
+
+async function remind(id){
+  const r = await (await fetch(API + "/send-reminder/" + id, {method:"POST"})).json();
+  alert(r.message + " -> " + r.to);
+}
+</script>
+</body>
+</html>
