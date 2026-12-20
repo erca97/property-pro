@@ -1,159 +1,344 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
-<head><link rel="manifest" href="/manifest.json">
-
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PropertyPro Global Admin</title>
+<title>Erca Property Admin</title>
 <link rel="manifest" href="manifest.json">
 <style>
-  body { font-family: sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
+  body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
   header { background: #0f172a; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
   select, button, input { padding: 8px 10px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 13px; }
   button { cursor: pointer; border: none; font-weight: bold; }
   .lang-sel { background: #f59e0b; color: #000; border: none; }
-  .box { max-width: 1100px; margin: 20px auto; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-  .hidden { display: none; }
-  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; color: #fff; }
+  .box { max-width: 1150px; margin: 20px auto; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+  .hidden { display: none !important; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; color: #fff; }
   .card { padding: 14px; border-radius: 6px; font-weight: bold; }
   .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; background: #f8fafc; padding: 12px; border-radius: 6px; margin-bottom: 15px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { padding: 9px; border-bottom: 1px solid #e2e8f0; text-align: start; }
   .badge { padding: 3px 7px; border-radius: 4px; color: #fff; font-size: 11px; }
   .Rented { background: #2563eb; } .Vacant { background: #16a34a; } .ForSale { background: #7c3aed; } .Sold { background: #64748b; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; z-index: 100; }
+  .receipt-paper { background: #fff; width: 420px; max-width: 92%; padding: 25px; border-radius: 8px; border: 2px solid #0f172a; position: relative; }
+  @media print {
+    body * { visibility: hidden; }
+    #receipt-area, #receipt-area * { visibility: visible; }
+    #receipt-area { position: fixed; left: 0; top: 0; width: 100%; border: none; }
+    .no-print { display: none !important; }
+  }
 </style>
 </head>
 <body>
 
 <header>
   <div style="display:flex;align-items:center;gap:10px;">
-    <img id="org-logo" src="https://flaticon.com" style="width:32px;height:32px;border-radius:4px;background:#fff;">
-    <h3 id="t-title" style="margin:0;">Global Property Admin</h3>
+    <img id="org-logo" src="Logo.png" onerror="this.src='logo.png'" style="width:36px;height:36px;border-radius:50%;background:#fff;object-fit:cover;">
+    <div>
+      <h3 id="t-title" style="margin:0;">Erca Property Admin</h3>
+      <small id="sub-badge" style="color:#94a3b8;font-size:11px;"></small>
+    </div>
   </div>
   <div>
     <select class="lang-sel" onchange="setLang(this.value)">
       <option value="en">🇬🇧 English</option>
       <option value="am">🇪🇹 አማርኛ</option>
       <option value="ar">🇸🇦 العربية</option>
-      <option value="fr">🇫🇷 Français</option>
-      <option value="es">🇪🇸 Español</option>
     </select>
-    <button id="btn-set" class="hidden" onclick="setPanel.classList.toggle('hidden')" style="background:#334155;color:#fff;margin-inline-start:6px;">⚙️</button>
-    <button id="btn-out" class="hidden" onclick="auth(false)" style="background:#ef4444;color:#fff;margin-inline-start:6px;">Logout</button>
+    <button id="btn-set" class="hidden" onclick="document.getElementById('setPanel').classList.toggle('hidden')" style="background:#334155;color:#fff;margin-inline-start:6px;">⚙️ Logo & Stamp</button>
+    <button id="btn-out" class="hidden" onclick="logout()" style="background:#ef4444;color:#fff;margin-inline-start:6px;">Logout</button>
   </div>
 </header>
 
-<div id="v-login" class="box" style="max-width:420px;text-align:center;padding:35px;">
-  <h2 id="t-wel">Welcome to Real Estate & Building Admin</h2>
-  <p id="t-sub" style="color:#64748b;">Manage sales, rentals, contracts & SMS/Email alerts.</p>
-  <button onclick="auth(true)" style="width:100%;background:#2563eb;color:#fff;padding:11px;margin-bottom:12px;" id="t-gbtn">🔵 Sign in with Google / Chrome</button>
-  <input type="password" id="pass-in" placeholder="Password (default: admin123)" style="width:93%;margin-bottom:8px;">
-  <button onclick="checkPass()" style="width:100%;background:#0f172a;color:#fff;padding:10px;" id="t-pbtn">Login with Password</button>
+<div id="v-login" class="box" style="max-width:440px;text-align:center;padding:30px;">
+  <img src="Logo.png" onerror="this.src='logo.png'" style="width:70px;height:70px;border-radius:50%;margin-bottom:10px;object-fit:cover;">
+  <h2 id="t-wel" style="margin:5px 0;">Erca Property Admin</h2>
+  <p id="t-sub" style="color:#64748b;font-size:13px;">Real Estate, Building Management & Official Digital Receipts</p>
+  <div style="display:flex;gap:5px;margin:15px 0;">
+    <button onclick="toggleAuthTab('login')" id="tab-l" style="flex:1;background:#0f172a;color:#fff;">Login (ግባ)</button>
+    <button onclick="toggleAuthTab('reg')" id="tab-r" style="flex:1;background:#e2e8f0;color:#0f172a;">Register Org (ድርጅት መዝግብ)</button>
+  </div>
+  <div id="form-login">
+    <input id="l-user" placeholder="Org Phone / Name (For Owner leave blank)" style="width:92%;margin-bottom:8px;">
+    <input type="password" id="l-pass" placeholder="Password" style="width:92%;margin-bottom:10px;">
+    <button onclick="doLogin()" style="width:100%;background:#0f172a;color:#fff;padding:11px;">Login</button>
+  </div>
+  <div id="form-reg" class="hidden" style="text-align:start;">
+    <input id="r-name" placeholder="Organization / Company Name *" style="width:92%;margin-bottom:8px;">
+    <input id="r-phone" placeholder="Phone Number (+251...) *" style="width:92%;margin-bottom:8px;">
+    <input id="r-addr" placeholder="Address (e.g. Bole, Addis Ababa)" style="width:92%;margin-bottom:8px;">
+    <input type="password" id="r-pass" placeholder="Create Password *" style="width:92%;margin-bottom:8px;">
+    <label style="font-size:12px;font-weight:bold;">Organization Logo (ሎጎ):</label>
+    <input type="file" id="r-logo" accept="image/*" style="width:92%;margin-bottom:8px;">
+    <label style="font-size:12px;font-weight:bold;">Official Stamp (ማህተም):</label>
+    <input type="file" id="r-stamp" accept="image/*" style="width:92%;margin-bottom:10px;">
+    <button onclick="doRegister()" style="width:100%;background:#16a34a;color:#fff;padding:11px;">Register Organization</button>
+  </div>
+</div>
+
+<div id="v-owner" class="box hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+    <h2 style="margin:0;">👑 Erca Software Owner — Registered Organizations</h2>
+    <button onclick="loadOwnerOrgs()" style="background:#2563eb;color:#fff;">🔄 Refresh</button>
+  </div>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>Logo</th><th>Organization</th><th>Phone & Address</th><th>Properties</th><th>Subscription Ends</th><th>Status</th><th>Monthly Payment Control</th></tr></thead>
+      <tbody id="owner-tbody"></tbody>
+    </table>
+  </div>
 </div>
 
 <div id="v-dash" class="box hidden">
-  <div id="setPanel" class="hidden" style="background:#fef3c7;padding:12px;border-radius:6px;margin-bottom:15px;">
-    <b>🏢 Organization Settings:</b>
-    <input id="sName" placeholder="Company Name">
-    <input id="sLogo" placeholder="Logo URL">
-    <input id="sPass" placeholder="New Password">
-    <button onclick="saveSet()" style="background:#0f172a;color:#fff;">Save</button>
+  <div id="setPanel" class="hidden" style="background:#fef3c7;padding:15px;border-radius:6px;margin-bottom:15px;">
+    <b>🏢 Update Organization Profile, Logo & Official Stamp:</b>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px;">
+      <input id="sName" placeholder="Company Name">
+      <input id="sAddr" placeholder="Address">
+      <input id="sPass" placeholder="New Password">
+      <div><small>New Logo:</small><input type="file" id="sLogoFile" accept="image/*"></div>
+      <div><small>Official Stamp (ማህተም):</small><input type="file" id="sStampFile" accept="image/*"></div>
+      <button onclick="saveSet()" style="background:#0f172a;color:#fff;">Save Changes</button>
+    </div>
   </div>
-
   <div class="cards">
     <div class="card" style="background:#2563eb" id="c1">Rented: 0</div>
     <div class="card" style="background:#16a34a" id="c2">Vacant: 0</div>
     <div class="card" style="background:#7c3aed" id="c3">For Sale: 0</div>
     <div class="card" style="background:#ea580c" id="c4">Sold: 0</div>
   </div>
-
   <div class="grid-form">
     <input id="bName" placeholder="Building Name">
     <input id="uNum" placeholder="Unit / Floor">
     <select id="uStat"><option value="Rented">Rented</option><option value="Vacant">Vacant</option><option value="For Sale">For Sale</option><option value="Sold">Sold</option></select>
-    <input id="cName" placeholder="Tenant / Buyer">
+    <input id="cName" placeholder="Tenant / Buyer Name">
     <input id="cPhone" placeholder="Phone (+251...)">
     <input id="cEmail" placeholder="Email">
-    <input id="cRent" type="number" placeholder="Price / Rent">
+    <input id="cRent" type="number" placeholder="Price / Rent (ETB)">
     <input id="cStart" type="text" onfocus="(this.type='date')" placeholder="Contract Start">
     <input id="cEnd" type="text" onfocus="(this.type='date')" placeholder="Contract End">
     <input id="cDue" type="text" onfocus="(this.type='date')" placeholder="Payment Due">
     <button onclick="saveProp()" style="background:#1e3a8a;color:#fff;" id="t-save">+ Save</button>
   </div>
-
-  <table>
-    <thead><tr><th id="h1">Unit</th><th id="h2">Status</th><th id="h3">Client</th><th id="h4">Rent</th><th id="h5">Contract</th><th id="h6">Due</th><th id="h7">Action</th></tr></thead>
-    <tbody id="tbody"></tbody>
-  </table>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>Unit</th><th>Status</th><th>Client</th><th>Amount</th><th>Contract</th><th>Due</th><th>Actions</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+<div id="receipt-modal" class="modal hidden">
+  <div id="receipt-area" class="receipt-paper">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:10px;">
+      <img id="rec-logo" src="Logo.png" style="width:50px;height:50px;border-radius:50%;object-fit:cover;">
+      <div style="text-align:end;">
+        <h3 id="rec-org-name" style="margin:0;">Organization Name</h3>
+        <small id="rec-org-info" style="color:#64748b;">Phone | Address</small>
+      </div>
+    </div>
+    <h4 style="text-align:center;margin:12px 0;text-decoration:underline;">OFFICIAL PAYMENT RECEIPT / ህጋዊ ደረሰኝ</h4>
+    <p style="font-size:12px;margin:4px 0;"><b>Receipt No:</b> <span id="rec-no"></span> | <b>Date:</b> <span id="rec-date"></span></p>
+    <hr style="border:0;border-top:1px dashed #cbd5e1;">
+    <p style="font-size:13px;margin:6px 0;"><b>Received From (ከፋይ):</b> <span id="rec-client"></span></p>
+    <p style="font-size:13px;margin:6px 0;"><b>Phone (ስልክ):</b> <span id="rec-phone"></span></p>
+    <p style="font-size:13px;margin:6px 0;"><b>Property / Unit (ንብረት):</b> <span id="rec-prop"></span></p>
+    <p style="font-size:13px;margin:6px 0;"><b>Purpose (ምክንያት):</b> <span id="rec-type"></span></p>
+    <div style="background:#f8fafc;padding:10px;border-radius:6px;margin:10px 0;font-size:15px;">
+      <b>Total Paid (የተከፈለ መጠን): <span id="rec-amount" style="color:#16a34a;"></span> ETB</b>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px;">
+      <div style="font-size:11px;color:#64748b;">Issued via Erca Property Admin<br>Valid Official Digital Receipt</div>
+      <div style="text-align:center;">
+        <img id="rec-stamp" src="" style="width:85px;height:85px;object-fit:contain;display:none;margin-bottom:4px;">
+        <div style="border-top:1px solid #0f172a;font-size:11px;padding-top:2px;">Official Stamp & Signature</div>
+      </div>
+    </div>
+    <div class="no-print" style="display:flex;gap:6px;margin-top:18px;">
+      <button onclick="window.print()" style="flex:1;background:#0f172a;color:#fff;padding:9px;">🖨️ Print / PDF</button>
+      <button onclick="shareWhatsApp()" style="flex:1;background:#16a34a;color:#fff;padding:9px;">📲 WhatsApp</button>
+      <button onclick="document.getElementById('receipt-modal').classList.add('hidden')" style="background:#ef4444;color:#fff;padding:9px;">✖</button>
+    </div>
+  </div>
 </div>
 
 <script>
- const API = "https://property-pro-kh1s.onrender.com";
+const API = "https://onrender.com";
+let currentOrg = null, currentProps = [], activeReceipt = null, lang = "en";
 
-
-
-let lang = "en", pass = localStorage.getItem("p") || "admin123";
 const L = {
-  en:{dir:"ltr",wel:"Welcome to Real Estate & Building Admin",sub:"Manage sales, rentals, contracts & SMS/Email alerts.",gbtn:"🔵 Sign in with Google / Chrome",pbtn:"Login with Password",save:"+ Save",out:"Logout",h:["Unit","Status","Client","Rent","Contract","Due","Action"],rem:"SMS/Email"},
-  am:{dir:"ltr",wel:"እንኳን ወደ ሪል እስቴት እና ህንፃዎች አስተዳደር በደህና መጡ",sub:"ሽያጭ፣ ኪራይ፣ ውሎች እና የSMS/Email ማስታወሻዎችን ያስተዳድሩ።",gbtn:"🔵 በጎግል ይግቡ",pbtn:"በይለፍ ቃል ይግቡ",save:"+ መዝግብ",out:"ውጣ",h:["ህንፃ/ክፍል","ሁኔታ","ተከራይ/ገዢ","ኪራይ/ዋጋ","ውል","የክፍያ ቀን","ማስታወሻ"],rem:"SMS/Email ላክ"},
-  ar:{dir:"rtl",wel:"مرحباً بكم في إدارة العقارات والمباني",sub:"إدارة المبيعات والإيجارات والعقود وتذكيرات الرسائل.",gbtn:"🔵 دخول بجوجل",pbtn:"دخول بكلمة المرور",save:"+ حفظ",out:"خروج",h:["الوحدة","الحالة","العميل","الإيجار","العقد","الاستحقاق","إجراء"],rem:"إرسال SMS"},
-  fr:{dir:"ltr",wel:"Bienvenue dans la gestion immobilière",sub:"Gérez ventes, locations, contrats et rappels.",gbtn:"🔵 Connexion Google",pbtn:"Mot de passe",save:"+ Enregistrer",out:"Déconnexion",h:["Unité","Statut","Client","Loyer","Contrat","Échéance","Action"],rem:"Envoyer SMS"},
-  es:{dir:"ltr",wel:"Bienvenido a Gestión Inmobiliaria",sub:"Gestione ventas, alquileres, contratos y alertas.",gbtn:"🔵 Entrar con Google",pbtn:"Contraseña",save:"+ Guardar",out:"Salir",h:["Unidad","Estado","Cliente","Renta","Contrato","Pago","Acción"],rem:"Enviar SMS"}
+  en: { dir: "ltr", wel: "Erca Property Admin", sub: "Real Estate, Building Management & Official Digital Receipts", save: "+ Save", out: "Logout" },
+  am: { dir: "ltr", wel: "ኤርካ የንብረት እና ህንፃዎች አስተዳደር", sub: "ሪል እስቴት፣ ኪራይ፣ ሽያጭ እና ህጋዊ ደረሰኝ ከነማህተም", save: "+ መዝግብ", out: "ውጣ" },
+  ar: { dir: "rtl", wel: "إدارة العقارات إركا", sub: "إدارة المبيعات والإيجارات والإيصالات الرسمية", save: "+ حفظ", out: "خروج" }
 };
 
-function loadBrand(){
-  document.getElementById("t-title").innerText = localStorage.getItem("n") || "Global Property Admin";
-  document.getElementById("org-logo").src = localStorage.getItem("l") || "https://flaticon.com";
-}
-loadBrand();
-
-function setLang(v){
+function setLang(v) {
   lang = v; const t = L[v]; document.documentElement.dir = t.dir;
-  ["wel","sub","gbtn","pbtn","save"].forEach(k => document.getElementById("t-"+k).innerText = t[k]);
+  document.getElementById("t-wel").innerText = t.wel;
+  document.getElementById("t-sub").innerText = t.sub;
+  document.getElementById("t-save").innerText = t.save;
   document.getElementById("btn-out").innerText = t.out;
-  t.h.forEach((x,i) => document.getElementById("h"+(i+1)).innerText = x);
-  if(!document.getElementById("v-dash").classList.contains("hidden")) loadData();
 }
 
-function checkPass(){ document.getElementById("pass-in").value === pass ? auth(true) : alert("Wrong Password!"); }
-
-function auth(s){
-  document.getElementById("v-login").classList.toggle("hidden", s);
-  ["v-dash","btn-out","btn-set"].forEach(id => document.getElementById(id).classList.toggle("hidden", !s));
-  if(s) loadData();
+function compressImage(file) {
+  return new Promise((resolve) => {
+    if (!file) return resolve("");
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const max = 180, scale = Math.min(max / img.width, max / img.height, 1);
+        canvas.width = img.width * scale; canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/png", 0.8));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
-function saveSet(){
-  if(sName.value) localStorage.setItem("n", sName.value);
-  if(sLogo.value) localStorage.setItem("l", sLogo.value);
-  if(sPass.value){ pass = sPass.value; localStorage.setItem("p", pass); }
-  loadBrand(); setPanel.classList.add("hidden");
+function toggleAuthTab(t) {
+  document.getElementById("form-login").classList.toggle("hidden", t !== "login");
+  document.getElementById("form-reg").classList.toggle("hidden", t !== "reg");
+  document.getElementById("tab-l").style.background = t === "login" ? "#0f172a" : "#e2e8f0";
+  document.getElementById("tab-l").style.color = t === "login" ? "#fff" : "#0f172a";
+  document.getElementById("tab-r").style.background = t === "reg" ? "#0f172a" : "#e2e8f0";
+  document.getElementById("tab-r").style.color = t === "reg" ? "#fff" : "#0f172a";
 }
 
-async function loadData(){
-  const data = await (await fetch(API + "/properties")).json();
+async function doRegister() {
+  const name = document.getElementById("r-name").value, phone = document.getElementById("r-phone").value;
+  const address = document.getElementById("r-addr").value, password = document.getElementById("r-pass").value;
+  if (!name || !phone || !password) return alert("Please fill Name, Phone, and Password!");
+  const logo_data = await compressImage(document.getElementById("r-logo").files[0]);
+  const stamp_data = await compressImage(document.getElementById("r-stamp").files[0]);
+  const res = await fetch(API + "/orgs/register", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ name, phone, address, password, logo_data, stamp_data })
+  });
+  if (res.ok) { alert("Organization Registered! 30 days active. Please login."); toggleAuthTab("login"); }
+  else { alert("Registration failed!"); }
+}
+
+async function doLogin() {
+  const phone_or_name = document.getElementById("l-user").value, password = document.getElementById("l-pass").value;
+  const res = await fetch(API + "/auth/login", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ phone_or_name, password })
+  });
+  const data = await res.json();
+  if (!res.ok) return alert(data.detail || "Login Failed!");
+  document.getElementById("v-login").classList.add("hidden");
+  document.getElementById("btn-out").classList.remove("hidden");
+  if (data.role === "owner") {
+    document.getElementById("t-title").innerText = "Erca Property Admin (Owner)";
+    document.getElementById("v-owner").classList.remove("hidden");
+    loadOwnerOrgs();
+  } else {
+    currentOrg = data.org; applyOrgBranding();
+    document.getElementById("btn-set").classList.remove("hidden");
+    document.getElementById("v-dash").classList.remove("hidden");
+    loadData();
+  }
+}
+
+function applyOrgBranding() {
+  document.getElementById("t-title").innerText = currentOrg.name;
+  document.getElementById("sub-badge").innerText = "Active until: " + (currentOrg.subscription_end || "N/A");
+  if (currentOrg.logo_data) document.getElementById("org-logo").src = currentOrg.logo_data;
+}
+
+function logout() { location.reload(); }
+
+async function loadOwnerOrgs() {
+  const orgs = await (await fetch(API + "/owner/orgs")).json();
+  document.getElementById("owner-tbody").innerHTML = orgs.map(o => `
+    <tr>
+      <td><img src="${o.logo_data || 'Logo.png'}" style="width:35px;height:35px;border-radius:50%;object-fit:cover;"></td>
+      <td><b>${o.name}</b><br><small>Joined: ${o.created_at || '-'}</small></td>
+      <td>${o.phone}<br><small>${o.address || ''}</small></td>
+      <td><b>${o.prop_count}</b> units</td>
+      <td><b>${o.subscription_end || '-'}</b></td>
+      <td><span class="badge" style="background:${o.is_active ? '#16a34a' : '#ef4444'}">${o.is_active ? 'Active' : 'Suspended'}</span></td>
+      <td>
+        <button onclick="renewOrg(${o.id})" style="background:#16a34a;color:#fff;margin-bottom:4px;">💳 Paid (+30d)</button>
+        <button onclick="toggleOrg(${o.id})" style="background:#64748b;color:#fff;">${o.is_active ? 'Lock' : 'Unlock'}</button>
+      </td>
+    </tr>`).join("");
+}
+
+async function renewOrg(id) { await fetch(API + `/owner/orgs/${id}/renew`, { method: "POST" }); alert("Extended by 30 days!"); loadOwnerOrgs(); }
+async function toggleOrg(id) { await fetch(API + `/owner/orgs/${id}/toggle`, { method: "POST" }); loadOwnerOrgs(); }
+
+async function saveSet() {
+  const logo_data = await compressImage(document.getElementById("sLogoFile").files[0]);
+  const stamp_data = await compressImage(document.getElementById("sStampFile").files[0]);
+  const res = await fetch(API + `/orgs/${currentOrg.id}`, {
+    method: "PUT", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ name: sName.value || null, address: sAddr.value || null, password: sPass.value || null, logo_data, stamp_data })
+  });
+  if (res.ok) { currentOrg = await res.json(); applyOrgBranding(); setPanel.classList.add("hidden"); alert("Updated!"); }
+}
+
+async function loadData() {
+  currentProps = await (await fetch(API + `/properties?org_id=${currentOrg.id}`)).json();
   let c = {Rented:0, Vacant:0, "For Sale":0, Sold:0};
-  document.getElementById("tbody").innerHTML = data.map(x => {
+  document.getElementById("tbody").innerHTML = currentProps.map(x => {
     if(c[x.status]!==undefined) c[x.status]++;
-    return `<tr><td><b>${x.building_name}</b> - ${x.unit_number}</td><td><span class="badge ${x.status.replace(" ","")}">${x.status}</span></td><td>${x.client_name||"-"}<br><small>${x.client_phone||""} ${x.client_email||""}</small></td><td>${x.monthly_rent||"-"}</td><td><small>${x.contract_start||""} - ${x.contract_end||""}</small></td><td>${x.due_date||"-"}</td><td>${x.client_name?`<button onclick="remind(${x.id})" style="background:#0d9488;color:#fff">${L[lang].rem}</button>`:"-"}</td></tr>`;
+    return `<tr>
+      <td><b>${x.building_name}</b> - ${x.unit_number}</td>
+      <td><span class="badge ${x.status.replace(" ","")}">${x.status}</span></td>
+      <td>${x.client_name||"-"}<br><small>${x.client_phone||""}</small></td>
+      <td>${x.monthly_rent||"-"} ETB</td>
+      <td><small>${x.contract_start||""} - ${x.contract_end||""}</small></td>
+      <td>${x.due_date||"-"}</td>
+      <td>${x.client_name ? `<button onclick="openReceipt(${x.id})" style="background:#2563eb;color:#fff;margin-inline-end:4px;">🧾 Receipt</button><button onclick="remind(${x.id})" style="background:#0d9488;color:#fff;">SMS</button>` : "-"}</td>
+    </tr>`;
   }).join("");
   c1.innerText="Rented: "+c.Rented; c2.innerText="Vacant: "+c.Vacant; c3.innerText="For Sale: "+c["For Sale"]; c4.innerText="Sold: "+c.Sold;
 }
 
-async function saveProp(){
+async function saveProp() {
   if(!bName.value || !uNum.value) return alert("Enter Building & Unit");
   await fetch(API + "/properties", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
-    building_name:bName.value, unit_number:uNum.value, status:uStat.value, client_name:cName.value||null,
+    org_id: currentOrg.id, building_name:bName.value, unit_number:uNum.value, status:uStat.value, client_name:cName.value||null,
     client_phone:cPhone.value||null, client_email:cEmail.value||null, monthly_rent:parseFloat(cRent.value)||0,
-    contract_start:cStart.value||null, contract_end:cEnd.value||null, due_date:cDue.value||null, preferred_lang:lang
+    contract_start:cStart.value||null, contract_end:cEnd.value||null, due_date:cDue.value||null, preferred_lang:"am"
   })});
   ["bName","uNum","cName","cPhone","cEmail","cRent","cStart","cEnd","cDue"].forEach(i => document.getElementById(i).value="");
   loadData();
 }
 
-async function remind(id){
+function openReceipt(propId) {
+  const p = currentProps.find(i => i.id === propId); if (!p) return; activeReceipt = p;
+  document.getElementById("rec-logo").src = currentOrg.logo_data || "Logo.png";
+  document.getElementById("rec-org-name").innerText = currentOrg.name;
+  document.getElementById("rec-org-info").innerText = `${currentOrg.phone} | ${currentOrg.address || ''}`;
+  document.getElementById("rec-no").innerText = "ERCA-" + (1000 + p.id);
+  document.getElementById("rec-date").innerText = new Date().toISOString().split("T")[0];
+  document.getElementById("rec-client").innerText = p.client_name;
+  document.getElementById("rec-phone").innerText = p.client_phone || "-";
+  document.getElementById("rec-prop").innerText = `${p.building_name} (Unit: ${p.unit_number})`;
+  document.getElementById("rec-type").innerText = p.status === "Sold" ? "Property Sale Payment (የግዢ ክፍያ)" : "Monthly Rent Payment (የኪራይ ክፍያ)";
+  document.getElementById("rec-amount").innerText = p.monthly_rent;
+  const stampImg = document.getElementById("rec-stamp");
+  if (currentOrg.stamp_data) { stampImg.src = currentOrg.stamp_data; stampImg.style.display = "inline-block"; }
+  else { stampImg.style.display = "none"; }
+  document.getElementById("receipt-modal").classList.remove("hidden");
+}
+
+function shareWhatsApp() {
+  if (!activeReceipt) return;
+  const text = `*OFFICIAL RECEIPT - ${currentOrg.name}*%0AReceipt No: ERCA-${1000 + activeReceipt.id}%0AClient: ${activeReceipt.client_name}%0AProperty: ${activeReceipt.building_name} (${activeReceipt.unit_number})%0AAmount Paid: ${activeReceipt.monthly_rent} ETB%0ADate: ${new Date().toISOString().split("T")[0]}%0A_Verified with Official Stamp_`;
+  const phone = (activeReceipt.client_phone || "").replace(/[^0-9]/g, "");
+  window.open(`https://wa.me{phone}?text=${text}`, "_blank");
+}
+
+async function remind(id) {
   const r = await (await fetch(API + "/send-reminder/" + id, {method:"POST"})).json();
-  alert(r.message + " -> " + r.to);
+  alert(r.message);
 }
 </script>
 </body>
